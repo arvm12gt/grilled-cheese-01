@@ -1,17 +1,24 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const entry =
-  "Spread 8g mayo-butter outside 2x14mm sourdough (90g), fill edge-to-edge with 45g grated sharp cheddar + 25g Gruyere + 2g Dijon, cook 160C 3min/side, lid first 60s to steam-melt, rest 1min on a rack.";
+  "Spread 4g mayo+4g butter outside 2x14mm sourdough (90g total), smear 2g Dijon inside, fill edge-to-edge 45g grated sharp cheddar+25g Gruyere, fry 160C pan 3min/side, lid first 60s, rest 1min on rack.";
 
-if (entry.length < 1 || entry.length > 200) {
-  throw new Error(`entry length ${entry.length} outside 1-200`);
+function validateEntry(text: string): void {
+  if (text.length < 1 || text.length > 200) {
+    throw new Error(`entry length ${text.length} outside 1-200`);
+  }
+  if (text.includes("\n")) {
+    throw new Error("entry must be a single line");
+  }
+  if (!text.endsWith(".") || text.slice(0, -1).includes(".")) {
+    throw new Error("entry must be one sentence ending with a period");
+  }
+  if (!/^[\x20-\x7e]+$/.test(text)) {
+    throw new Error("entry must be pure printable ASCII");
+  }
 }
-if (entry.includes("\n")) {
-  throw new Error("entry must be a single line");
-}
-if (!entry.endsWith(".")) {
-  throw new Error("entry must end with a period");
-}
+
+validateEntry(entry);
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", entry + "\n", "utf8");
